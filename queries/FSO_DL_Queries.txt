@@ -1,0 +1,290 @@
+========================================================================
+  FOOTBALL SCOUTING ONTOLOGY (FSO)
+  Description Logic (DL) Query Catalogue — Manchester OWL Syntax
+  For use in Protégé 5.6 DL Query Tab
+========================================================================
+
+SETUP INSTRUCTIONS:
+  1. Open Protégé 5.6 and load Knowledge_Driven_FSO_final.owl
+  2. Click Reasoner menu → Select HermiT
+  3. Click Reasoner menu → Classify ontology
+  4. Wait for the green tick in the bottom status bar
+  5. Click the DL Query tab
+  6. Copy any query below into the input box and press Enter
+
+NAMING RULE (important):
+  Protégé splits camelCase names with spaces and requires single quotes.
+  Example: playsFor → 'plays For'
+           hasPerformance → 'has Performance'
+           OutfieldPlayer → 'Outfield Player'
+  Single-word names need no quotes: Player, Match, Arsenal, Goalkeeper
+
+========================================================================
+  SECTION A — PAPER QUERIES (from Sections VI of the paper)
+========================================================================
+
+------------------------------------------------------------------------
+DL-1 | Level: Basic | From: Paper Section VI-A
+NAME: All Arsenal FC Players
+------------------------------------------------------------------------
+Player and ('plays For' value Arsenal)
+
+EXPECTED RESULT:
+  Returns 21 Arsenal first-team player instances for 2025/26 season
+  including Bukayo Saka, Declan Rice, Martin Odegaard, Viktor Gyokeres,
+  Eberechi Eze, William Saliba, Gabriel Magalhaes, Kai Havertz,
+  Gabriel Martinelli, Jurrien Timber, Riccardo Calafiori, Ben White,
+  David Raya, Martin Zubimendi, Christian Norgaard, Cristhian Mosquera,
+  Noni Madueke, Kepa Arrizabalaga, Myles Lewis-Skelly, Gabriel Jesus,
+  Leandro Trossard.
+STATUS: CONFIRMED WORKING
+
+------------------------------------------------------------------------
+DL-2 | Level: Basic | From: Paper Section VI-A
+NAME: All Matches Linked to a Competition
+------------------------------------------------------------------------
+Match and ('part Of Competition' some Competition)
+
+EXPECTED RESULT:
+  Returns all 18 match instances including:
+  Arsenal vs Spurs, Arsenal vs Liverpool, Arsenal vs Chelsea,
+  Arsenal vs Manchester City, Arsenal vs PSG (UCL),
+  Sporting CP vs Arsenal (UCL), Real Madrid vs Barcelona,
+  Bayern Munich vs Borussia Dortmund, Liverpool vs Man City,
+  Crystal Palace vs Arsenal, Man City vs Man United,
+  Inter Milan vs AC Milan,
+  Algeria vs Nigeria (AFCON 2025 QF),
+  Uganda vs Nigeria (AFCON 2025 Group),
+  Nigeria vs Morocco (AFCON 2025 SF),
+  Nigeria vs Cameroon (AFCON 2023 R16),
+  Atalanta vs Inter Milan (Serie A),
+  Napoli vs Inter Milan (Serie A).
+STATUS: CONFIRMED WORKING
+
+------------------------------------------------------------------------
+DL-3 | Level: Intermediate | From: Paper Section VI-A
+NAME: Players with Assists Recorded in a Performance
+------------------------------------------------------------------------
+Player and ('has Performance' some (assists some xsd:integer))
+
+EXPECTED RESULT:
+  Returns 18-19 player instances who have at least one MatchPerformance
+  instance containing an assists data value including Bukayo Saka,
+  Declan Rice, Ademola Lookman, Gabriel Martinelli, Erling Haaland,
+  Jude Bellingham, Lamine Yamal and others.
+NOTE: Requires HermiT reasoner to be fully classified first.
+
+
+========================================================================
+  SECTION B — COMPETENCY QUESTION (CQ) VALIDATION QUERIES
+  These queries directly answer the four CQs defined in Section III
+========================================================================
+
+------------------------------------------------------------------------
+CQ1-DL | Level: Moderate | Answers: Competency Question 1
+NAME: Arsenal Players with Value > €50M and England International Caps
+------------------------------------------------------------------------
+Player and
+  ('plays For' value Arsenal) and
+  ('has Nationality' value England)
+
+EXPECTED RESULT:
+  Returns Bukayo Saka, Declan Rice, Ben White.
+  (Market value and caps data verified in SPARQL-CQ1 below —
+   DL alone retrieves the players; SPARQL adds the numeric filter)
+NOTE: For the full numeric-filtered version use SPARQL-CQ1.
+      DL handles class and property restrictions cleanly here.
+
+------------------------------------------------------------------------
+CQ2-DL | Level: Intermediate | Answers: Competency Question 2
+NAME: Nigerian Players with a Sign Immediately Scouting Recommendation
+------------------------------------------------------------------------
+Player and
+  ('has Nationality' value Nigeria) and
+  ('has Scouting Report' some 'Scouting Report')
+
+EXPECTED RESULT:
+  Returns Nigerian players with formal scouting assessments on record.
+  Victor Osimhen and Ademola Lookman have Sign immediately
+  recommendations. For exact recommendation-level filtering use
+  SPARQL-CQ2 which filters on the recommendationLevel string value.
+NOTE: DL cannot filter on string data values directly —
+      SPARQL-CQ2 provides the complete answer for CQ2.
+
+------------------------------------------------------------------------
+CQ3-DL | Level: Advanced | Answers: Competency Question 3
+NAME: Players with Both a Transfer Record and an Injury Record
+------------------------------------------------------------------------
+Player and
+  ('has Transfer' some Transfer) and
+  ('has Injury' some Injury)
+
+EXPECTED RESULT:
+  Returns players with both a transfer instance and an injury instance
+  linked — Declan Rice and Harry Kane expected (both have ACL/injury
+  records and high-value transfer records).
+NOTE: For fee threshold filtering (>€100M) use SPARQL-CQ3.
+
+------------------------------------------------------------------------
+CQ4-DL | Level: Basic | Answers: Competency Question 4 (partial)
+NAME: Nigerian Players with AFCON Performance Records
+------------------------------------------------------------------------
+Player and
+  ('has Nationality' value Nigeria) and
+  ('has Performance' some 'Match Performance')
+
+EXPECTED RESULT:
+  Returns Nigerian players who have at least one MatchPerformance
+  instance in the ontology. Full goal aggregation per league requires
+  SPARQL-CQ4 which is the definitive answer for CQ4.
+
+
+========================================================================
+  SECTION C — ADDITIONAL QUERIES (beyond the paper)
+========================================================================
+
+------------------------------------------------------------------------
+ADD-1 | Level: Basic
+NAME: All Goalkeepers
+------------------------------------------------------------------------
+Goalkeeper
+
+EXPECTED RESULT:
+  Returns David Raya, Kepa Arrizabalaga, Alisson Becker,
+  Thibaut Courtois, Maduka Okoye, Francis Uzoho, Stanley Nwabali,
+  Ederson (8 goalkeeper instances).
+
+------------------------------------------------------------------------
+ADD-2 | Level: Basic
+NAME: All National Teams
+------------------------------------------------------------------------
+'National Team'
+
+EXPECTED RESULT:
+  Returns all 19 national team instances including Nigeria_NT,
+  England, Brazil, Germany, France, Spain, Argentina, Italy,
+  Netherlands, Portugal, Belgium, Ghana, Cameroon, Morocco,
+  Algeria, Uganda, Guinea-Bissau, Senegal, Egypt.
+
+------------------------------------------------------------------------
+ADD-3 | Level: Basic
+NAME: All Club Teams
+------------------------------------------------------------------------
+'Club Team'
+
+EXPECTED RESULT:
+  Returns all 82 club team instances in the ontology spanning
+  Premier League, La Liga, Serie A, Bundesliga, Ligue 1,
+  Turkish Super Lig, Belgian Pro League, and African leagues.
+
+------------------------------------------------------------------------
+ADD-4 | Level: Easy
+NAME: All Nigerian Players
+------------------------------------------------------------------------
+Player and ('has Nationality' value Nigeria)
+
+EXPECTED RESULT:
+  Returns all 38 Nigerian-nationality players including Victor Osimhen,
+  Ademola Lookman, Samuel Chukwueze, Raphael Onyedika, Alex Iwobi,
+  Calvin Bassey, Taiwo Awoniyi, Ola Aina, Moses Simon, Wilfred Ndidi,
+  Victor Boniface, Terem Moffi, Frank Onyeka, Fisayo Dele-Bashiru,
+  and all other Nigerian players in the ontology.
+
+------------------------------------------------------------------------
+ADD-5 | Level: Easy
+NAME: All Outfield Players
+------------------------------------------------------------------------
+'Outfield Player'
+
+EXPECTED RESULT:
+  Returns all outfield player instances (excludes goalkeepers).
+  Approximately 85 players.
+
+------------------------------------------------------------------------
+ADD-6 | Level: Intermediate
+NAME: Players with a Scouting Report on Record
+------------------------------------------------------------------------
+Player and ('has Scouting Report' some 'Scouting Report')
+
+EXPECTED RESULT:
+  Returns 11-12 player instances with formal scouting assessments:
+  Viktor Gyokeres, Eberechi Eze, Victor Osimhen, Ademola Lookman,
+  Lamine Yamal, Florian Wirtz, Bukayo Saka, Declan Rice,
+  Martin Odegaard, Samuel Chukwueze, Ethan Nwaneri.
+
+------------------------------------------------------------------------
+ADD-7 | Level: Intermediate
+NAME: Players with Both Match Performance and Scouting Report
+------------------------------------------------------------------------
+Player and
+  ('has Performance' some 'Match Performance') and
+  ('has Scouting Report' some 'Scouting Report')
+
+EXPECTED RESULT:
+  Returns players fully documented in both dimensions —
+  those with match statistics AND formal scouting assessments.
+  A smaller subset than either restriction alone.
+
+------------------------------------------------------------------------
+ADD-8 | Level: Intermediate
+NAME: Players with a Contract Record
+------------------------------------------------------------------------
+Player and ('has Contract' some Contract)
+
+EXPECTED RESULT:
+  Returns all players who have a contract instance linked —
+  both active contracts and terminated/expired ones.
+
+------------------------------------------------------------------------
+ADD-9 | Level: Intermediate
+NAME: Players with a Transfer History
+------------------------------------------------------------------------
+Player and ('has Transfer' some Transfer)
+
+EXPECTED RESULT:
+  Returns players with at least one transfer record:
+  Saka, Rice, Havertz, Osimhen, Palmer, Bellingham,
+  Mbappe, Kane, Gyokeres, Eze, Partey, Lookman and others.
+
+------------------------------------------------------------------------
+ADD-10 | Level: Advanced
+NAME: Scouted Outfield Players with No Injury History (Low-Risk Targets)
+------------------------------------------------------------------------
+'Outfield Player' and
+  ('has Scouting Report' some 'Scouting Report') and
+  (not ('has Injury' some Injury))
+
+EXPECTED RESULT:
+  Returns scouted outfield players with no injury instances on record.
+  Identifies low-risk transfer targets from a medical standpoint.
+NOTE: Requires Pellet reasoner for full complement/negation support.
+      In HermiT: classify first then run. If empty, switch to Pellet.
+
+------------------------------------------------------------------------
+ADD-11 | Level: Advanced
+NAME: Players in Both Club and National Team Simultaneously
+------------------------------------------------------------------------
+Player and
+  ('plays For' some 'Club Team') and
+  ('plays For' some 'National Team')
+
+EXPECTED RESULT:
+  Returns all players who have both a club and a national team
+  affiliation — effectively all international players in the ontology.
+
+------------------------------------------------------------------------
+ADD-12 | Level: Advanced
+NAME: Teams that Compete in the Champions League
+------------------------------------------------------------------------
+'Club Team' and ('competes In' value 'UEFA Champions League')
+
+EXPECTED RESULT:
+  Returns Arsenal, Real Madrid, Inter Milan, Bayern Munich and
+  other UCL-participating clubs represented in the ontology.
+
+========================================================================
+  END OF DL QUERY CATALOGUE
+  Total queries: 15 (3 paper + 4 CQ + 8 additional)
+  Author: Stephen Eyitayo Oke | Ulster University | ORCID: 0009-0007-4339-8193
+  Ontology IRI: http://www.semanticweb.org/ontologies/football-scouting#
+========================================================================
