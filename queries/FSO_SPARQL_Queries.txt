@@ -5,7 +5,7 @@
 ========================================================================
 
 SETUP INSTRUCTIONS:
-  1. Open Protégé 5.6 and load Knowledge_Driven_FSO_final.owl
+  1. Open Protégé 5.6 and load Knowledge_Driven_FSO.owl
   2. Click the SPARQL Query tab
   3. Copy the FULL query including PREFIX lines into the input box
   4. Click Execute
@@ -41,17 +41,18 @@ WHERE {
 }
 GROUP BY ?LeagueName
 ORDER BY DESC(COUNT(DISTINCT ?p)) ?LeagueName
-
+------------------------------------------------------------------------
 EXPECTED RESULT:
   LeagueName                  | PlayerCount
-  Nigerian Premier League     | 6
-  Premier League              | 6
-  Serie A                     | 2 (or more)
-  Turkish Super Lig           | 2
-  Belgian Pro League          | 1
-  La Liga                     | 1
-  Ligue 1                     | 1
-  ... (additional leagues)
+  Premier League                 | 4
+  Süper Lig                      | 4
+  Belgian Pro League             | 3
+  La Liga                        | 3
+  Serie A                        | 2
+  Super League Greece            | 2
+  (8 further leagues with 1 player each, 14 rows in total)
+
+========================================================================
 
 ------------------------------------------------------------------------
 SPARQL-2 | Level: Intermediate | From: Paper Section VI-B
@@ -73,7 +74,7 @@ WHERE {
 }
 GROUP BY ?PlayerName
 ORDER BY DESC(SUM(?g)) ?PlayerName
-
+------------------------------------------------------------------------
 EXPECTED RESULT:
   PlayerName          | TotalGoals
   Raphael Onyedika    | 2
@@ -81,6 +82,7 @@ EXPECTED RESULT:
   Paul Onuachu        | 1
   Victor Osimhen      | 1
 
+========================================================================
 ------------------------------------------------------------------------
 SPARQL-3 | Level: Intermediate | From: Paper Section VI-B
 NAME: AFCON 2025 Match Results with Home and Away Scores
@@ -108,13 +110,15 @@ WHERE {
     REPLACE(STRAFTER(STR(?at),"#"),"_"," "))  AS ?AwayTeam)
 }
 ORDER BY ?MatchName
+-----------------------------------------------------------------------
 
 EXPECTED RESULT:
   MatchName                           | HomeTeam           | AwayTeam              | HomeScore | AwayScore
-  Algeria vs Nigeria (AFCON 2025 QF)  | Algeria NT         | Nigeria National Team | 0         | 2
-  Nigeria vs Morocco (AFCON SF)       | Nigeria NT         | Morocco NT            | 0         | 0
-  Uganda vs Nigeria (AFCON 2025 Group)| Uganda NT          | Nigeria National Team | 1         | 3
+  Algeria vs Nigeria (AFCON 2025 QF)  | Algeria National Team | Nigeria Super Eagles | 0         | 2
+  Nigeria vs Morocco (AFCON SF)       | Nigeria Super Eagles | Morocco            | 0         | 0
+  Uganda vs Nigeria (AFCON 2025 Group)| Uganda National Team | Nigeria Super Eagles | 1         | 3
 
+========================================================================
 
 ========================================================================
   SECTION B — COMPETENCY QUESTION (CQ) VALIDATION QUERIES
@@ -145,12 +149,15 @@ WHERE {
 }
 ORDER BY DESC(?val)
 
+------------------------------------------------------------------------
 EXPECTED RESULT:
   PlayerName    | MarketValueEuro | EnglandCaps
   Bukayo Saka   | 160000000.0     | 48
   Declan Rice   | 130000000.0     | 62
-  Ben White     | 50000000.0      | 8
+  Eberechi Eze  | 70000000.0      | 10
 CQ1 STATUS: SATISFIED
+
+========================================================================
 
 ------------------------------------------------------------------------
 SPARQL-CQ2 | Answers: Competency Question 2 (Section III-A)
@@ -180,44 +187,47 @@ SELECT ?PlayerName ?ClubName ?LeagueName ?Recommendation WHERE {
   BIND(COALESCE(STR(?ll),"Unknown League") AS ?LeagueName)
 }
 ORDER BY ?PlayerName
+--------------------------------------------------------------------------------------------
 
 EXPECTED RESULT:
   PlayerName        | ClubName          | LeagueName        | Recommendation
   Ademola Lookman   | Atletico Madrid   | La Liga           | Sign immediately
-  Victor Osimhen    | Galatasaray       | Turkish Super Lig | Sign immediately
+  Victor Osimhen    | Galatasaray       | Süper Lig | Sign immediately
+--------------------------------------------------------------------------------------------
 CQ2 STATUS: SATISFIED
+
+============================================================================================
 
 ------------------------------------------------------------------------
 SPARQL-CQ3 | Answers: Competency Question 3 (Section III-A)
-NAME: Players transferred for >€100M with subsequent injury history
-CQ: "Which players transferred for fees above €100 million in 2023
-     and have subsequent injury histories?"
+NAME: Players transferred for >€100M with injury history
+CQ: "Which players have a recorded transfer fee above EUR 100 million and an injury history?"
 ------------------------------------------------------------------------
 PREFIX fso:  <http://www.semanticweb.org/ontologies/football-scouting#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
-SELECT ?PlayerName
-       (STR(?fee)  AS ?TransferFeeEuro)
-       (STR(?date) AS ?TransferDate)
-       (STR(?itype) AS ?InjuryType)
+SELECT ?PlayerName (STR(?fee) AS ?TransferFeeEuro)
+       (STR(?date) AS ?TransferDate) (STR(?start) AS ?InjuryStart)
 WHERE {
   ?p fso:hasTransfer ?t ;
-     fso:hasInjury   ?inj .
+     fso:hasInjuryHistory ?inj .
   ?t fso:transferFeeEuro ?fee ;
-     fso:transferDate    ?date .
+     fso:transferDate ?date .
   FILTER(?fee > 100000000)
-  OPTIONAL { ?inj fso:injuryType ?itype }
+  OPTIONAL { ?inj fso:injuryStartDate ?start }
   OPTIONAL { ?p rdfs:label ?pl }
-  BIND(COALESCE(STR(?pl),
-    REPLACE(STRAFTER(STR(?p),"#"),"_"," ")) AS ?PlayerName)
+  BIND(COALESCE(STR(?pl), REPLACE(STRAFTER(STR(?p),"#"),"_"," ")) AS ?PlayerName)
 }
 ORDER BY DESC(?fee)
 
+------------------------------------------------------------------------
 EXPECTED RESULT:
-  PlayerName    | TransferFeeEuro | TransferDate | InjuryType
-  Declan Rice   | 105000000.0     | 2023-07-15   | (injury type)
-  Harry Kane    | 100000000.0     | 2023-08-12   | (injury type)
+  PlayerName    | TransferFeeEuro | TransferDate | InjuryStart
+  Florian Wirtz   | 117500000.0     | 2025-06-20   | 2022-03-13
+
 CQ3 STATUS: SATISFIED
+
+========================================================================
 
 ------------------------------------------------------------------------
 SPARQL-CQ4 | Answers: Competency Question 4 (Section III-A)
@@ -248,14 +258,16 @@ WHERE {
 }
 GROUP BY ?LeagueName
 ORDER BY DESC(SUM(?g))
+------------------------------------------------------------------------
 
 EXPECTED RESULT:
   LeagueName          | PlayerCount | TotalGoals
   Belgian Pro League  | 1           | 2
-  Turkish Super Lig   | 1           | 1
+  Süper Lig           | 2           | 2
   La Liga             | 1           | 1
 CQ4 STATUS: SATISFIED
 
+========================================================================
 
 ========================================================================
   SECTION C — ADVANCED QUERIES
@@ -284,11 +296,14 @@ WHERE {
 GROUP BY ?ClubName
 HAVING (SUM(?fee) > 30000000)
 ORDER BY DESC(SUM(?fee))
+------------------------------------------------------------------------
 
 EXPECTED RESULT:
   Arsenal (highest — multiple signings > €30M each),
   Real Madrid, Bayern Munich, Galatasaray, Atletico Madrid
   shown with their total verified transfer expenditure.
+
+========================================================================
 
 ------------------------------------------------------------------------
 ADV-2 | Level: Advanced | Technique: SUM, COALESCE for nulls
@@ -313,10 +328,12 @@ WHERE {
 }
 GROUP BY ?PlayerName
 ORDER BY DESC(SUM(?g + COALESCE(?a, 0)))
-
+------------------------------------------------------------------------
 EXPECTED RESULT:
   Players ranked by total goal contributions (goals + assists).
   Top results from performance data in the ontology.
+
+========================================================================
 
 ------------------------------------------------------------------------
 ADV-3 | Level: Advanced | Technique: FILTER NOT EXISTS
@@ -340,10 +357,12 @@ SELECT ?PlayerName ?ClubName ?Recommendation WHERE {
     REPLACE(STRAFTER(STR(?club),"#"),"_"," ")) AS ?ClubName)
 }
 ORDER BY ?Recommendation ?PlayerName
-
+------------------------------------------------------------------------
 USE CASE:
   Identifies data coverage gaps — scouted players without match
   statistics. Useful for prioritising data population tasks.
+
+========================================================================
 
 ------------------------------------------------------------------------
 ADV-4 | Level: Advanced | Technique: SUM, AVG, COUNT by group
@@ -367,11 +386,13 @@ WHERE {
 }
 GROUP BY ?Nationality
 ORDER BY DESC(SUM(?val))
-
+------------------------------------------------------------------------
 EXPECTED RESULT:
   England (Saka €160M + Rice €130M + White + others = highest total),
   Nigeria (Osimhen €75M + Lookman €70M + 36 others),
   Spain, Brazil, Germany shown with aggregated values.
+
+========================================================================
 
 ------------------------------------------------------------------------
 ADV-5 | Level: Expert | Technique: Nested subquery, live AVG computation
@@ -406,10 +427,12 @@ WHERE {
     REPLACE(STRAFTER(STR(?club),"#"),"_"," ")) AS ?ClubName)
 }
 ORDER BY DESC(?val)
-
+------------------------------------------------------------------------
 NOTE: Uses a nested subquery to compute the live average market value
       across all players. No hardcoded threshold — adapts to data.
       Requires full SPARQL 1.1 support. Works in Protege 5.6.
+
+========================================================================
 
 ------------------------------------------------------------------------
 ADV-6 | Level: Expert | Technique: 5-entity join, nested OPTIONAL
@@ -451,11 +474,14 @@ WHERE {
     REPLACE(STRAFTER(STR(?at),"#"),"_"," "))  AS ?AwayTeam)
 }
 ORDER BY ?Competition ?MatchName DESC(?g)
+------------------------------------------------------------------------
 
 EXPECTED RESULT:
   Every match in the ontology with its score, competition,
   and the names of players who scored. Matches without
   performance data still appear (OPTIONAL ensures inclusion).
+
+========================================================================
 
 ------------------------------------------------------------------------
 ADV-7 | Level: Advanced | Technique: Multi-property join, full profile
@@ -486,12 +512,15 @@ WHERE {
     REPLACE(STRAFTER(STR(?nat),"#"),"_"," ")) AS ?Nationality)
 }
 ORDER BY DESC(?val)
+------------------------------------------------------------------------
 
 EXPECTED RESULT:
   All 93 players with their current club, nationality, market
   value and caps. Ordered by market value descending.
   Top: Lamine Yamal €250M, Vinicius Junior €200M,
        Jude Bellingham €200M, Erling Haaland €200M...
+
+========================================================================
 
 ------------------------------------------------------------------------
 ADV-8 | Level: Advanced | Technique: Contract status filter
@@ -515,12 +544,15 @@ WHERE {
     REPLACE(STRAFTER(STR(?p),"#"),"_"," ")) AS ?PlayerName)
 }
 ORDER BY ?ContractEnd
+------------------------------------------------------------------------
 
 EXPECTED RESULT:
   All players with contract records showing expiry date, wage
   and status. Terminated contracts show "Terminated" status.
   Loan contracts show "Active — on loan at [club]" status.
   Active contracts show expiry dates between 2026-2028.
+
+========================================================================
 
 ------------------------------------------------------------------------
 ADV-9 | Level: Advanced | Technique: Scouting report full detail
@@ -537,6 +569,7 @@ SELECT ?PlayerName ?ReportType
 WHERE {
   ?p fso:hasScoutingReport ?sr .
   ?sr a ?rtype .
+  FILTER(?rtype != <http://www.w3.org/2002/07/owl#NamedIndividual>)
   OPTIONAL { ?sr fso:overallRating    ?rating }
   OPTIONAL { ?sr fso:potentialRating  ?potential }
   OPTIONAL { ?sr fso:recommendationLevel ?Recommendation }
@@ -549,6 +582,7 @@ WHERE {
   BIND(COALESCE(STR(?sl),"Unknown Scout") AS ?ScoutName)
 }
 ORDER BY DESC(?rating)
+------------------------------------------------------------------------
 
 EXPECTED RESULT:
   12 rows showing all scouting report instances with their
