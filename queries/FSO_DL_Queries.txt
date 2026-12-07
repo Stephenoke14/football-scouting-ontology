@@ -274,7 +274,7 @@ EXPECTED RESULT:
 
 ========================================================================
   END OF DL QUERY CATALOGUE
-  Total queries: 15 (3 paper + 4 CQ + 8 additional)
+  Total queries: 19 (3 paper + 4 CQ + 12 additional)
   Author: Stephen Eyitayo Oke | Ulster University | ORCID: 0009-0007-4339-8193
   Ontology IRI: http://www.semanticweb.org/ontologies/football-scouting#
 ========================================================================
